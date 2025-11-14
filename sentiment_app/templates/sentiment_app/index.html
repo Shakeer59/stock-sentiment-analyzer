@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock Sentiment Analyzer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1: #071028; /* deep navy */
+      --bg-2: #06172b; /* darker */
+      --accent-1: #00d4ff; /* cyan */
+      --accent-2: #7b61ff; /* violet */
+      --glass: rgba(255,255,255,0.06);
+      --muted: rgba(255,255,255,0.65);
+    }
+
+    /* Page layout */
+    html,body{height:100%;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(123,97,255,0.08), transparent 8%),
+                  radial-gradient(800px 400px at 90% 90%, rgba(0,212,255,0.05), transparent 6%),
+                  linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color: #e9f1ff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Subtle moving grid (pure CSS) */
+    .bg-grid{
+      position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.18;
+      background-image: linear-gradient(transparent 95%, rgba(255,255,255,0.02) 95%), linear-gradient(90deg, transparent 95%, rgba(255,255,255,0.02) 95%);
+      background-size: 40px 40px, 40px 40px;
+      transform: translateZ(0);
+      animation: floatGrid 20s linear infinite;
+    }
+    @keyframes floatGrid{from{transform:translateY(0)}to{transform:translateY(-24px)}}
+
+    /* Card */
+    .card-visual{
+      position:relative;z-index:1;border-radius:18px;padding:28px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      box-shadow: 0 10px 30px rgba(2,8,23,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+      border:1px solid rgba(255,255,255,0.04);
+      overflow:hidden;
+    }
+
+    /* Neon header */
+    .title-hero{
+      font-weight:700;font-size:1.35rem;letter-spacing:-0.2px;margin-bottom:10px;display:flex;align-items:center;gap:12px;justify-content:center;
+    }
+    .title-hero .logo{
+      display:inline-grid;place-items:center;width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+      box-shadow:0 6px 20px rgba(123,97,255,0.18), 0 2px 6px rgba(0,212,255,0.06);
+      font-weight:800;color:#041228;font-size:1.15rem
+    }
+
+    .subtitle{font-size:0.9rem;color:var(--muted);text-align:center;margin-bottom:18px}
+
+    /* Form fields */
+    form .form-control{
+      border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);color:#e9f1ff;padding:12px 14px;box-shadow:none;
+      transition:all .18s ease;
+    }
+    form .form-control:focus{outline:none;box-shadow:0 6px 18px rgba(123,97,255,0.08);border-color:rgba(123,97,255,0.7)}
+    label{color:var(--muted);font-weight:600;font-size:0.85rem}
+
+    /* Button */
+    .btn-primary{
+      --bs-btn-bg: transparent;
+      background: linear-gradient(90deg,var(--accent-1),var(--accent-2));
+      border: none;padding:12px;border-radius:12px;font-weight:700;letter-spacing:0.4px;box-shadow:0 8px 26px rgba(123,97,255,0.18);
+      transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+    }
+    .btn-primary:hover{transform:translateY(-3px);filter:brightness(1.02);box-shadow:0 18px 40px rgba(123,97,255,0.2)}
+
+    /* Extras: sentiment badges */
+    .sentiment-row{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px}
+    .badge-sent{padding:8px 12px;border-radius:999px;font-weight:700}
+    .bull{background:linear-gradient(90deg,#00c853,#00e5ff);color:#04202a}
+    .bear{background:linear-gradient(90deg,#ff6b6b,#ff8a8a);color:#2a0505}
+    .neutral{background:linear-gradient(90deg,#ffd166,#ffecb3);color:#2d1800}
+
+    /* small responsive tweak */
+    @media (max-width:575px){
+      .card-visual{padding:20px;border-radius:14px}
+      .title-hero{font-size:1.1rem}
+    }
+
+    /* Input placeholder style */
+    ::placeholder{color:rgba(255,255,255,0.35)}
+
+    /* subtle footer */
+    .attribution{font-size:0.78rem;color:rgba(255,255,255,0.45);text-align:center;margin-top:16px}
+
+    /* accessibility: focus visible outline for keyboard users */
+    .form-control:focus-visible, .btn-primary:focus-visible{outline:3px solid rgba(0,212,255,0.14);outline-offset:3px}
+  </style>
+</head>
+
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="container col-lg-5 mx-auto">
+    <div class="card-visual">
+
+      <div class="title-hero">
+        <div class="logo">ST</div>
+        <div>📈 Stock Sentiment Analyzer</div>
+      </div>
+
+      <p class="subtitle">Enter a stock ticker or company name to analyze market sentiment using historical headlines & social signals.</p>
+
+      {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <!-- Keep using Django form output — bootstrap-ready fields will inherit the styles above -->
+        {{ form.as_p }}
+
+        <button class="btn btn-primary w-100 mt-3" type="submit">Analyze</button>
+      </form>
+
+      <div class="sentiment-row" aria-hidden="true">
+        <div class="badge-sent bull">Bullish</div>
+        <div class="badge-sent neutral">Neutral</div>
+        <div class="badge-sent bear">Bearish</div>
+      </div>
+
+      <div class="attribution">Designed with ♥ for traders — lightweight, responsive, and accessible.</div>
+    </div>
+  </div>
+
+</body>
+</html>
